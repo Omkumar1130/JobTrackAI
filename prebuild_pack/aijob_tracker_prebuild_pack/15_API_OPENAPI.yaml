@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: AIJob Tracker API
+  version: 1.0.0
+  description: Initial API contract. Authentication is implemented via Clerk JWT validation at the server.
+servers:
+  - url: https://api.example.com/api/v1
+    description: Replace with deployed API base URL
+security:
+  - bearerAuth: []
+paths:
+  /jobs:
+    get:
+      summary: List and filter normalized job postings
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 180 }
+        - in: query
+          name: company
+          schema: { type: string, maxLength: 180 }
+        - in: query
+          name: location
+          schema: { type: string, maxLength: 180 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        '200':
+          description: Jobs returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/JobPosting' }
+                  nextCursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Create a manually entered job posting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ManualJobInput' }
+      responses:
+        '201':
+          description: Job created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobPosting' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /jobs/{jobId}/round-suggestions:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      summary: Get evidence-backed round suggestions for a job posting
+      responses:
+        '200':
+          description: Round suggestions and extraction status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  extractionStatus:
+                    type: string
+                    enum: [not_started, queued, running, succeeded, failed]
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, sortOrder, provenance, userDecision]
+                      properties:
+                        id: { type: string, format: uuid }
+                        title: { type: string }
+                        sortOrder: { type: integer }
+                        provenance: { type: string, enum: [explicit_source, ai_suggested] }
+                        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                        sourceExcerpt: { type: [string, 'null'] }
+                        sourceUrl: { type: [string, 'null'], format: uri }
+                        userDecision: { type: string, enum: [undecided, accepted, dismissed] }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /jobs/{jobId}/save:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      summary: Save/bookmark a job; does not create an application
+      responses:
+        '200':
+          description: Job saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  saved: { type: boolean, const: true }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      summary: Unsave a job
+      responses:
+        '204': { description: Job unsaved }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /jobs/{jobId}/mark-applied:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      summary: Explicitly create an application and per-job pipeline
+      description: Saving a job or opening its external URL never calls this endpoint automatically.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 255 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appliedAt, appliedVia]
+              properties:
+                appliedAt: { type: string, format: date-time }
+                appliedVia:
+                  type: string
+                  enum: [career_site, referral, recruiter, campus, manual, other]
+                pipelineTemplateId: { type: [string, 'null'], format: uuid }
+                acceptExplicitlyExtractedRounds: { type: boolean, default: true }
+      responses:
+        '201':
+          description: Application and stages created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [application, stages]
+                properties:
+                  application: { $ref: '#/components/schemas/Application' }
+                  stages:
+                    type: array
+                    items: { $ref: '#/components/schemas/ApplicationStage' }
+                  pipelineNotice: { type: string }
+        '200': { description: Idempotent replay of an existing application }
+        '409': { description: State conflict or duplicate active application }
+  /applications:
+    get:
+      summary: List the authenticated user's applications
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [applied, interviewing, offer, rejected, withdrawn, closed]
+      responses:
+        '200':
+          description: Applications returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Application' }
+    post:
+      summary: Manually record an existing application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companyName, title, appliedAt]
+              properties:
+                jobPostingId: { type: [string, 'null'], format: uuid }
+                companyName: { type: string, maxLength: 220 }
+                title: { type: string, maxLength: 255 }
+                appliedAt: { type: string, format: date-time }
+                pipelineTemplateId: { type: [string, 'null'], format: uuid }
+      responses:
+        '201': { description: Application created }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /applications/{applicationId}/stages/{stageId}:
+    parameters:
+      - in: path
+        name: applicationId
+        required: true
+        schema: { type: string, format: uuid }
+      - in: path
+        name: stageId
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      summary: Update an application stage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 160 }
+                sortOrder: { type: integer, minimum: 0 }
+                status:
+                  type: string
+                  enum: [not_started, in_progress, completed, skipped]
+                scheduledAt: { type: [string, 'null'], format: date-time }
+                completedAt: { type: [string, 'null'], format: date-time }
+                changeReason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Updated stage }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Invalid stage transition }
+  /resume-analyses:
+    post:
+      summary: Enqueue resume-to-job analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resumeId]
+              properties:
+                resumeId: { type: string, format: uuid }
+                jobPostingId: { type: [string, 'null'], format: uuid }
+                applicationId: { type: [string, 'null'], format: uuid }
+      responses:
+        '202':
+          description: Analysis queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [analysisId, status]
+                properties:
+                  analysisId: { type: string, format: uuid }
+                  status: { type: string, const: queued }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /email-events:
+    get:
+      summary: List detected email events and review queue
+      parameters:
+        - in: query
+          name: reviewStatus
+          schema:
+            type: string
+            enum: [pending_review, auto_applied, user_accepted, ignored, unmatched]
+      responses:
+        '200':
+          description: Email events returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/EmailEvent' }
+  /email-events/{eventId}/accept:
+    parameters:
+      - in: path
+        name: eventId
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      summary: Accept a suggested recruitment update
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                applicationId: { type: [string, 'null'], format: uuid, description: Optional user-confirmed application match }
+      responses:
+        '200': { description: Event accepted and audit record created }
+        '409': { description: Event cannot safely be applied }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    JobId:
+      in: path
+      name: jobId
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    JobPosting:
+      type: object
+      required: [id, companyName, title, listingStatus]
+      properties:
+        id: { type: string, format: uuid }
+        companyName: { type: string }
+        title: { type: string }
+        location: { type: [string, 'null'] }
+        workplaceType: { type: string, enum: [onsite, hybrid, remote, unknown] }
+        jobUrl: { type: [string, 'null'], format: uri }
+        applyUrl: { type: [string, 'null'], format: uri }
+        sourceProvider: { type: [string, 'null'] }
+        listingStatus: { type: string, enum: [open, closed, unknown] }
+    ManualJobInput:
+      type: object
+      required: [companyName, title]
+      properties:
+        companyName: { type: string, minLength: 1, maxLength: 220 }
+        title: { type: string, minLength: 1, maxLength: 255 }
+        location: { type: [string, 'null'], maxLength: 255 }
+        descriptionText: { type: [string, 'null'] }
+        jobUrl: { type: [string, 'null'], format: uri }
+        applyUrl: { type: [string, 'null'], format: uri }
+    Application:
+      type: object
+      required: [id, companyName, title, appliedAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        jobPostingId: { type: [string, 'null'], format: uuid }
+        companyName: { type: string }
+        title: { type: string }
+        appliedAt: { type: string, format: date-time }
+        status: { type: string, enum: [applied, interviewing, offer, rejected, withdrawn, closed] }
+    ApplicationStage:
+      type: object
+      required: [id, title, status, provenance, isCurrent]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        sortOrder: { type: integer }
+        status: { type: string, enum: [not_started, in_progress, completed, skipped] }
+        provenance: { type: string, enum: [explicit_source, template, ai_suggested, manual, email_detected] }
+        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        isCurrent: { type: boolean }
+    EmailEvent:
+      type: object
+      required: [id, category, confidence, reviewStatus]
+      properties:
+        id: { type: string, format: uuid }
+        category: { type: string, enum: [application_confirmation, assessment_invitation, interview_invitation, next_round, rejection, offer, generic_update, unrelated, unknown] }
+        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        reviewStatus: { type: string, enum: [pending_review, auto_applied, user_accepted, ignored, unmatched] }
+        companyName: { type: [string, 'null'] }
+        title: { type: [string, 'null'] }
+  responses:
+    Unauthorized:
+      description: Missing/invalid authentication
+    NotFound:
+      description: Resource not found for this user
+    ValidationError:
+      description: Request validation error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  requestId: { type: string }

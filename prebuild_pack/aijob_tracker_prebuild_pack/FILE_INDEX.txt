@@ -1,0 +1,27 @@
+AIJob Tracker Pre-Development Pack
+================================
+
+.env.example
+01_PRODUCT_REQUIREMENTS.md
+02_SOFTWARE_REQUIREMENTS_SPEC.md
+03_SYSTEM_ARCHITECTURE.md
+04_DATA_MODEL.md
+05_mysql_schema.sql
+06_API_CONTRACT.md
+07_JOB_INGESTION_AND_PIPELINE.md
+08_EMAIL_INTELLIGENCE.md
+09_AI_RESUME_ANALYSIS.md
+10_SECURITY_PRIVACY.md
+11_TEST_STRATEGY.md
+12_IMPLEMENTATION_ROADMAP.md
+13_ACCEPTANCE_CRITERIA.md
+14_DECISIONS_AND_OPEN_QUESTIONS.md
+15_API_OPENAPI.yaml
+README.md
+SOURCES_AND_INTEGRATION_NOTES.md
+diagrams/email_event_flow.mmd
+diagrams/entity_relationships.mmd
+diagrams/job_to_application_flow.mmd
+diagrams/system_architecture.mmd
+
+Start with README.md, then read 01 through 04. SQL and OpenAPI files are implementation starters, not production-certified migrations/contracts.

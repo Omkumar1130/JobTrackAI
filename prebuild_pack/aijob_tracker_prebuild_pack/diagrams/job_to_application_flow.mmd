@@ -1,0 +1,17 @@
+flowchart TD
+  A[Source sync / manual import / job alert] --> B[Normalize + validate]
+  B --> C{Duplicate?}
+  C -- Yes --> D[Update existing listing and last_seen]
+  C -- No --> E[Create job posting]
+  D --> F[Discovery list]
+  E --> F
+  F --> G{User action}
+  G -- Save --> H[Saved job only]
+  G -- Open job --> I[External employer site; no state change]
+  G -- Mark as Applied --> J[Confirm date and method]
+  J --> K[Create application transaction]
+  K --> L[Select explicit rounds or pipeline template]
+  L --> M[Create per-application stage snapshot]
+  M --> N[Applied/Interviewing Kanban + timeline]
+  N --> O[Manual update or email-derived event]
+  O --> P[Validate transition + write audit]

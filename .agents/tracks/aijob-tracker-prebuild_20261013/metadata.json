@@ -1,0 +1,47 @@
+{
+  "id": "aijob-tracker-prebuild_20261013",
+  "title": "AIJob Tracker Prebuild Architecture & Roadmap Implementation",
+  "type": "feature",
+  "status": "completed",
+  "priority": "high",
+  "created": "2026-10-13T01:50:00Z",
+  "updated": "2026-10-13T02:07:00Z",
+  "started": "2026-10-13T01:50:00Z",
+  "completed": "2026-10-13T02:07:00Z",
+  "assignee": "@ai-engineer",
+  "phases": {
+    "total": 5,
+    "current": 5,
+    "completed": 5
+  },
+  "tasks": {
+    "total": 18,
+    "completed": 18,
+    "in_progress": 0,
+    "pending": 0
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "sha": "foundation-core",
+      "date": "2026-10-12T18:00:00Z"
+    },
+    {
+      "phase": 2,
+      "sha": "three-record-lifecycle",
+      "date": "2026-10-12T22:30:00Z"
+    },
+    {
+      "phase": 3,
+      "sha": "templates-stages-invariants",
+      "date": "2026-10-13T02:00:00Z"
+    },
+    {
+      "phase": 4,
+      "sha": "evidence-undo-notifications",
+      "date": "2026-10-13T02:06:00Z"
+    }
+  ],
+  "dependencies": [],
+  "tags": ["prebuild", "three-record-lifecycle", "kanban", "stages", "templates", "audit", "notifications"]
+}

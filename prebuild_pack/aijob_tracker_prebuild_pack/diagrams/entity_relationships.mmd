@@ -1,0 +1,23 @@
+erDiagram
+  USERS ||--o{ JOB_SOURCES : configures
+  JOB_SOURCES o|--o{ JOB_POSTINGS : imports
+  JOB_POSTINGS ||--o{ JOB_ROUND_SUGGESTIONS : suggests
+  USERS ||--o{ SAVED_JOBS : saves
+  JOB_POSTINGS ||--o{ SAVED_JOBS : appears_in
+  USERS ||--o{ PIPELINE_TEMPLATES : owns
+  PIPELINE_TEMPLATES ||--o{ PIPELINE_TEMPLATE_STAGES : defines
+  USERS ||--o{ APPLICATIONS : records
+  JOB_POSTINGS o|--o{ APPLICATIONS : referenced_by
+  PIPELINE_TEMPLATES o|--o{ APPLICATIONS : seeds
+  APPLICATIONS ||--o{ APPLICATION_STAGES : contains
+  USERS ||--o{ RESUMES : uploads
+  RESUMES ||--o{ RESUME_ANALYSES : analyzed_in
+  JOB_POSTINGS o|--o{ RESUME_ANALYSES : matched_against
+  USERS ||--o{ EMAIL_CONNECTIONS : connects
+  EMAIL_CONNECTIONS o|--o{ EMAIL_EVENTS : imports
+  APPLICATIONS o|--o{ EMAIL_EVENTS : matched_to
+  APPLICATION_STAGES o|--o{ EMAIL_EVENTS : suggests_stage
+  USERS ||--o{ REMINDERS : owns
+  APPLICATIONS o|--o{ REMINDERS : schedules
+  APPLICATION_STAGES o|--o{ REMINDERS : schedules
+  USERS ||--o{ AUDIT_LOGS : generates

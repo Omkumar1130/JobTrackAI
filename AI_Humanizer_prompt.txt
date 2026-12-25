@@ -1,0 +1,338 @@
+CRITICAL: STRICT UI/UX-ONLY REDESIGN — ZERO FUNCTIONAL CHANGES
+1. Core Objective
+Redesign the existing project's visual appearance and user experience to make it look professionally designed, distinctive, polished, and production-ready rather than generically AI-generated.
+This is exclusively a visual and presentation-layer redesign. It is NOT a feature-development task, refactoring project, architecture upgrade, or functional rewrite.
+The application must behave exactly as it did before the redesign.
+You are authorized to change how the existing application LOOKS, but not what it DOES.
+2. ABSOLUTE RESTRICTIONS
+A. Do not change the technology stack
+Do not replace, migrate, upgrade, or downgrade the existing frontend or backend framework.
+Do not change programming languages.
+Do not replace the existing CSS framework, styling system, UI library, or component library.
+Do not change the database, database engine, ORM, or data-access technology.
+Do not change the API technology, authentication provider, deployment platform, or build system.
+Do not modify package versions, dependency versions, lockfiles, or configuration files unless an unavoidable, explicitly approved reason exists.
+Do not introduce new dependencies when the redesign can be accomplished with the existing stack.
+Do not replace existing libraries with alternatives simply because another library offers easier styling.
+Use the existing technologies and tools to achieve the visual redesign.
+B. Do not change functionality
+Do not add, remove, disable, replace, or fundamentally alter any existing feature.
+Do not change user journeys, workflows, navigation behavior, or the sequence of operations.
+Do not change what any button, link, form, menu, filter, search field, table, modal, or interactive element does.
+Do not remove functionality because it is difficult to style.
+Do not replace functional components with static mockups or screenshots.
+Do not turn functional controls into decorative elements.
+Do not introduce placeholder buttons, fake notifications, simulated actions, or fabricated product demonstrations.
+Do not change keyboard shortcuts, existing interaction patterns, or user permissions.
+Every existing feature must remain available and functional.
+C. Do not change business logic
+Treat all existing business logic as immutable.
+Do not modify calculations, formulas, algorithms, validation rules, or conditional logic.
+Do not change pricing calculations, scoring logic, question-selection logic, ranking logic, progress calculations, or other domain-specific rules.
+Do not modify data-processing logic, parsing behavior, filtering semantics, sorting behavior, or pagination logic.
+Do not change API request or response structures.
+Do not change database schemas, migrations, queries, relationships, or persistence behavior.
+Do not change authentication, authorization, session handling, or permission checks.
+Do not alter error-handling behavior or application-level decision rules.
+Do not modify backend services, endpoints, controllers, or business-layer modules for visual convenience.
+Do not change how existing data is calculated, stored, retrieved, or interpreted.
+If a visual improvement appears to require changing business logic, do not implement that change. Find a presentation-only alternative.
+D. Preserve existing data and integrations
+Keep all existing API integrations and external services intact.
+Preserve real data and its existing source of truth.
+Do not replace API-driven data with hardcoded examples.
+Do not modify environment variables, secrets, API keys, or integration settings.
+Do not change existing database records or application data.
+Do not alter authentication flows, user accounts, or stored user preferences.
+Do not change request payloads, response handling, or data contracts.
+Do not remove fields from forms or data tables when those fields are part of the existing functionality.
+Only the presentation of existing information may change.
+
+ROLE AND OBJECTIVE
+Act as a senior product designer, UI/UX engineer, design systems architect, and frontend engineer working on a real production-grade software product.
+Your task is to audit and redesign my existing project so that it looks intentionally designed by a skilled product team rather than assembled by an AI coding tool using generic templates, trendy visual effects, and repetitive component patterns.
+The objective is NOT to make the application flashy, futuristic, or visually complicated.
+The objective is to make it feel:
+Purpose-built for its target users.
+Visually distinctive and recognizable.
+Clear, trustworthy, and easy to navigate.
+Consistent without looking repetitive.
+Polished down to spacing, typography, alignment, and interaction details.
+Functionally complete, not merely attractive in screenshots.
+Suitable for a real product that users would trust and return to.
+Treat this as a genuine product redesign, not a cosmetic reskin.
+PHASE 1 — UNDERSTAND THE EXISTING PROJECT FIRST
+Before modifying anything:
+Inspect the existing repository structure, application entry points, routing, pages, components, stylesheets, assets, and installed dependencies.
+Identify the current framework, UI library, styling approach, design tokens, and existing component architecture.
+Understand the purpose of the product, its target audience, its primary user journeys, and its most important actions.
+Examine every major page and identify visual inconsistencies, usability problems, redundant components, and unfinished states.
+Trace important UI interactions to their existing business logic and APIs.
+Identify what is already implemented and working, what is incomplete, and what is only a placeholder.
+Reuse existing assets, real data, functional components, and established project conventions wherever appropriate.
+If browser preview or screenshot tools are available, inspect the actual application rather than relying exclusively on source code.
+Establish a baseline of existing functionality before changing the interface.
+Do not start by replacing the entire frontend or installing a new component library.
+First understand what exists, what should remain, and what genuinely needs improvement.
+PHASE 2 — ELIMINATE GENERIC AI-DESIGN PATTERNS
+Audit the following 30 patterns. Treat them as warning signs, not absolute prohibitions. Keep any pattern that serves a clear product or usability purpose.
+A. Color and visual styling
+HARSH GRADIENTS
+Avoid excessive purple-blue gradients, rainbow backgrounds, and dramatic color transitions used merely to make a page look modern.
+Define a deliberate color system based on the product's identity, audience, and use case. Use strong color where it communicates hierarchy, status, or brand identity.
+ICONS USED WITHOUT A PURPOSE
+Do not automatically attach an icon to every heading, button, feature, or navigation item.
+Use icons when they improve recognition or reduce ambiguity. Prefer the existing icon system, consistent stroke weights, and familiar symbols. Avoid mixing emoji, Unicode symbols, and several unrelated icon libraries.
+PURE WHITE EVERYWHERE
+Avoid using the same white background for every page section, card, panel, and container without considering hierarchy.
+Use a restrained background system that may include a primary canvas, secondary surfaces, borders, and contextual surfaces. Do not introduce gray panels or colored sections without a reason.
+RAINBOW COLORING
+Eliminate arbitrary multicolor accents, gradients on individual words, and unrelated colors assigned to otherwise similar elements.
+Define semantic tokens for primary actions, secondary actions, success, warning, error, information, and neutral states.
+DECORATIVE DROP SHADOWS
+Do not add shadows to every card, button, navigation bar, and section.
+Prefer spacing, contrast, typography, and subtle borders to establish hierarchy. Reserve shadows for surfaces that genuinely need elevation.
+THREE IDENTICAL FEATURE CARDS IN EVERY SECTION
+Do not default to three columns of identical cards simply because a layout generator frequently uses them.
+Select layouts based on the information: lists, tables, timelines, editorial sections, split layouts, compact metrics, detailed panels, or cards where appropriate.
+EMOJI AS A SUBSTITUTE FOR PRODUCT DESIGN
+Do not use emoji as default feature icons, status indicators, dashboard graphics, or illustrations in a professional application.
+Use emoji only if they fit the product's personality and audience.
+LIQUID-GLASS EVERYTHING
+Avoid excessive backdrop blur, transparent floating panels, frosted-glass cards, and translucent navigation elements.
+Use these treatments only when they communicate a meaningful layering relationship or fit the established brand.
+RANDOM DECORATIVE ELEMENTS
+Remove meaningless circles, glowing orbs, floating blobs, abstract illustrations, and decorative shapes that compete with the actual content.
+Every visual element should support hierarchy, identity, comprehension, or interaction.
+UNNECESSARY COLORFUL ICONS
+Avoid assigning a different bright color to every icon or placing icons inside colored circular containers by default.
+Maintain a restrained, consistent icon treatment, introducing color when it conveys meaningful information.
+B. Layout and component structure
+GENERIC SAAS LANDING-PAGE COMPOSITION
+Avoid the predictable sequence of oversized centered heading, gradient-highlighted text, generic subtitle, two CTA buttons, floating dashboard mockup, three feature cards, testimonials, and pricing.
+Build the page around the product's actual value proposition and user journey.
+FAKE DASHBOARDS AND PRODUCT MOCKUPS
+Do not use invented dashboard screenshots, fabricated analytics, fake notifications, or static interface illustrations when the actual product interface can be shown.
+Demonstrate real functionality using actual application screens, genuine sample data, or clearly labeled illustrative examples.
+DECORATIVE DATA VISUALIZATIONS
+Do not invent charts, statistics, activity counters, or performance metrics to make an interface look impressive.
+Every displayed metric must have a legitimate source and a clear interpretation.
+EXCESSIVE TERMINAL AND CODE AESTHETICS
+Do not add terminal windows, fake command-line output, artificial code snippets, or developer-themed decorations unless they are relevant to the product.
+Visual language should follow the audience and task, not generic technology aesthetics.
+REPETITIVE "IT'S NOT X, IT'S Y" COPY
+Avoid repetitive slogan-driven headings and vague marketing language.
+Explain what the product actually does, who it helps, and what practical outcome it provides.
+CHECKMARK BULLETS EVERYWHERE
+Do not use checkmarks as the universal bullet style for benefits, features, navigation, and descriptions.
+Choose ordinary bullets, numbered steps, status indicators, icons, or plain text according to meaning.
+THREE-TIER PRICING SECTIONS BY DEFAULT
+Do not invent a three-tier pricing layout or subscription plans unless the product genuinely has them.
+When pricing exists, explain meaningful differences and make the recommended option understandable without manipulative visual tricks.
+GENERIC FEATURE DESCRIPTIONS
+Remove vague claims such as "seamless experience," "powerful platform," "next-generation solution," and "unlock your potential" when they communicate no specific benefit.
+Replace them with concrete explanations of real functionality and user outcomes.
+ROUNDED CORNERS ON EVERYTHING
+Avoid identical pill shapes and large corner radii on every button, input, panel, card, dialog, and container.
+Establish a deliberate radius scale. Use sharper corners for dense interfaces where appropriate and softer corners where they improve approachability or hierarchy.
+PURPLE-AND-BLACK BY DEFAULT
+Do not automatically choose a purple accent with a black or dark-gray background.
+Select a palette that fits the product's purpose and brand. Dark mode should be a considered theme, not an excuse for generic neon styling.
+C. Motion and visual effects
+ANIMATIONS WITHOUT FUNCTIONAL VALUE
+Do not animate every element on page load or apply entrance animations to every card and section.
+Motion should clarify state changes, provide feedback, establish spatial relationships, or support a meaningful transition.
+RADIAL GLOW ORBS
+Remove glowing background circles and blurred radial gradients when they exist only to make an interface look AI-generated or futuristic.
+DECORATIVE DOT GRIDS
+Avoid background dot patterns, grid textures, and technical-looking overlays unless they are integral to the product's visual identity.
+SPARKLE EFFECTS
+Do not use sparkle icons, AI stars, or shimmering highlights as generic decoration.
+If the product contains AI functionality, communicate what the AI actually does rather than relying on AI-themed decoration.
+ANIMATED ARROWS AND UNNECESSARY MOTION
+Avoid constantly moving arrows, bouncing icons, animated gradients, and attention-seeking hover effects.
+Keep interactions subtle, responsive, and purposeful.
+D. Completeness, trust, and interaction
+MISSING TERMS AND CONDITIONS
+If the application is public-facing and requires terms of service, provide an appropriate, accessible route or link. Do not fabricate legal assurances or pretend that placeholder legal text is production-ready.
+MISSING PRIVACY POLICY
+If the product collects personal information, make its privacy information accessible and consistent with its actual data practices.
+Do not invent compliance certifications, privacy guarantees, or security claims.
+HOVER ANIMATIONS ON EVERYTHING
+Do not apply scale, lift, glow, rotation, or color changes to every interactive element.
+Use restrained hover feedback. Ensure keyboard focus and touch interactions receive equally thoughtful treatment.
+NEON COLORS AND EXCESSIVE CONTRAST EFFECTS
+Avoid fluorescent accents, glowing borders, oversaturated gradients, and multiple competing accent colors.
+Prioritize readable contrast and a coherent visual hierarchy.
+BASIC PASTEL DESIGN WITHOUT A DISTINCT IDENTITY
+Do not assume that removing gradients and neon colors means using beige backgrounds, muted pastel cards, and a generic minimalist template.
+Minimalism is not a substitute for design thinking. Give the product a recognizable identity through composition, typography, content hierarchy, visual rhythm, and appropriate brand details.
+PHASE 3 — ESTABLISH A REAL DESIGN DIRECTION
+Before implementation, define a compact design direction based on the actual product.
+Document:
+Product identity: What is the application, who uses it, and what should it feel like?
+Visual personality: Select three to five meaningful attributes, such as precise, calm, technical, approachable, editorial, energetic, or trustworthy.
+Reference direction: Identify relevant visual principles from high-quality products serving a similar audience. Do not copy their interfaces.
+Color system: Define a small, intentional palette with semantic usage.
+Typography: Choose a readable typeface or existing font system with a deliberate hierarchy of sizes, weights, line heights, and letter spacing.
+Spacing system: Establish consistent spacing tokens and use them across components.
+Layout system: Define content widths, page margins, columns, responsive breakpoints, and alignment rules.
+Component language: Establish consistent treatment for buttons, inputs, navigation, tables, dialogs, alerts, cards, and other necessary components.
+Interaction language: Define focus, hover, active, disabled, loading, success, and error states.
+Accessibility rules: Specify keyboard navigation, visible focus, contrast, labels, and reduced-motion support.
+Prefer a small, reusable design system over scattered one-off CSS values.
+Do not force a new visual identity if the product already has a strong, appropriate one. Improve it instead.
+PHASE 4 — TYPOGRAPHY AND VISUAL HIERARCHY
+Use typography to communicate information hierarchy rather than relying on colored boxes and decorative icons.
+Establish a clear distinction between page titles, section headings, labels, body text, metadata, and helper text.
+Avoid oversized headings when they do not match the task or available space.
+Avoid using too many font families, font weights, text sizes, and letter-spacing styles.
+Use uppercase labels selectively, not for every small heading.
+Keep line lengths comfortable for reading.
+Ensure text wraps naturally on mobile and at narrower viewport widths.
+Align headings, controls, content blocks, and supporting text deliberately.
+Do not reduce text size simply to fit an overcrowded layout.
+Make the most important action or information visually obvious without making everything compete for attention.
+PHASE 5 — REALISTIC PRODUCT UX
+Design for the actual tasks users perform.
+Identify the primary action on every important page.
+Remove redundant CTAs and unnecessary decision points.
+Prioritize information based on user needs, not visual symmetry.
+Use tables for genuinely tabular information, lists for sequential or scannable information, and cards only when they improve grouping.
+Do not turn every content block into a bordered container.
+Avoid unnecessary nested cards and containers inside containers.
+Design useful empty states that explain what happened and what the user can do next.
+Design loading states that communicate progress appropriately.
+Provide understandable error states and recovery actions.
+Show confirmation for important successful actions.
+Use skeleton loaders where they improve perceived responsiveness and accurately represent the loading content. Do not add them everywhere.
+Make destructive actions clear and appropriately guarded.
+Preserve form values when validation fails where feasible.
+Validate inputs and explain errors next to the relevant fields.
+Avoid fake notifications, fabricated activity, and decorative controls that do nothing.
+Use realistic data shapes and content lengths when testing the interface.
+Make long lists, empty datasets, large numbers, and unusually long text work correctly.
+Preserve user context when navigating, filtering, searching, or editing.
+Avoid unnecessary confirmation dialogs for routine, reversible actions.
+Make every interactive element's purpose clear.
+PHASE 6 — RESPONSIVE DESIGN
+Test the application at representative viewport sizes, including:
+Small mobile: approximately 320–375 px wide.
+Standard mobile: approximately 390–430 px wide.
+Tablet: approximately 768–1024 px wide.
+Desktop: approximately 1280–1440 px wide.
+Wide desktop: approximately 1600 px and above.
+Requirements:
+No unintended horizontal scrolling.
+No overlapping text, controls, cards, or navigation.
+No fixed-width layouts that break on narrow screens.
+No desktop navigation that becomes unusable on mobile.
+No excessive blank space caused by inappropriate desktop assumptions.
+Appropriate column stacking and content reordering where needed.
+Readable font sizes and sufficient touch-target sizes.
+Forms and tables that remain usable on smaller screens.
+Dialogs and menus that fit within the viewport.
+Responsive images that preserve their intended aspect ratio.
+Correct handling of long labels, large numbers, and variable content.
+Consistent visual quality across breakpoints rather than simply shrinking the desktop layout.
+Do not consider responsive design complete merely because the CSS contains media queries. Inspect the actual results.
+PHASE 7 — FUNCTIONAL INTEGRITY
+This is a redesign of an existing product, not permission to rebuild it carelessly.
+Preserve the existing technology stack unless a specific, justified problem requires a change.
+Do not replace the application with a static mockup.
+Do not remove existing features simply because they complicate the design.
+Preserve routes, authentication, permissions, API contracts, database behavior, and existing business rules.
+Do not hardcode fake data in place of real integrations.
+Do not rewrite working business logic unnecessarily.
+Keep existing features functional after changing their presentation.
+Reuse established components where that improves consistency, but refactor components that genuinely obstruct maintainability.
+Avoid adding dependencies for functionality already available in the project.
+Avoid duplicating CSS, introducing conflicting global styles, or scattering arbitrary styling overrides.
+Keep components reasonably modular and maintainable.
+Preserve loading, error, empty, success, and disabled states.
+Ensure forms, buttons, filters, search, navigation, sorting, pagination, and other controls actually work.
+Do not suppress errors simply to make the interface appear polished.
+If an existing feature is broken, document the problem and fix it only when it falls within the task's scope.
+PHASE 8 — ACCESSIBILITY AND POLISH
+Use semantic HTML elements correctly.
+Give form controls persistent, accessible labels.
+Ensure keyboard navigation works across the application.
+Provide visible focus states that fit the design system.
+Meet WCAG AA contrast requirements where applicable.
+Do not communicate status through color alone.
+Respect reduced-motion preferences.
+Provide accessible names for meaningful icon-only buttons.
+Ensure tooltips do not contain information that is otherwise inaccessible on touch devices.
+Use consistent button heights, input alignment, and control spacing.
+Check text truncation and overflow.
+Avoid layout shifts during loading and interaction.
+Verify that dialogs, dropdowns, and menus can be used with a keyboard.
+Remove dead links, placeholder buttons, and unexplained disabled states.
+Make error messages understandable rather than exposing raw technical errors to end users.
+PHASE 9 — IMPLEMENTATION WORKFLOW
+Work in this order:
+Audit the existing application.
+Identify the most significant design and usability problems.
+Define the visual direction and design tokens.
+Prioritize the highest-impact pages and user journeys.
+Redesign the shared application shell and core components.
+Implement the redesigned pages using the existing architecture.
+Connect the UI to the existing real data and functionality.
+Check responsive behavior.
+Run the available build, type-check, lint, and test commands.
+Test the primary user journeys.
+Inspect screenshots or browser previews when available.
+Correct visible regressions, inconsistent spacing, awkward wrapping, alignment issues, and broken interactions.
+Repeat the inspection after the corrections.
+Summarize the actual changes and any remaining limitations.
+Do not stop after creating the first visually appealing screenshot.
+PHASE 10 — QUALITY GATES
+Before considering the work complete, verify the following.
+VISUAL QUALITY
+The interface has a coherent, product-specific visual identity.
+The layout is not a generic landing-page or dashboard template.
+Typography and spacing establish clear hierarchy.
+Decorative elements do not compete with useful content.
+Components look related without being mechanically identical.
+There is no unnecessary use of gradients, glass effects, neon colors, or shadows.
+The actual product interface is the focus.
+FUNCTIONAL QUALITY
+Existing core functionality remains intact.
+Navigation and primary actions work.
+Forms and validation behave correctly.
+Loading, empty, error, and success states are handled.
+No fake data or fake functionality has been introduced.
+No critical console errors or broken routes have been introduced.
+RESPONSIVE QUALITY
+Key pages work on mobile, tablet, and desktop.
+No unintended overflow or overlap exists.
+Controls remain accessible and usable.
+Content remains readable without excessive scrolling or compression.
+MAINTAINABILITY
+Existing architecture and conventions are respected.
+Design tokens are reused consistently.
+Unnecessary dependencies and duplicated styles are avoided.
+The project builds successfully, or any pre-existing blockers are clearly documented.
+IMPORTANT EXECUTION RULES
+Do not blindly follow a checklist if a particular visual pattern is genuinely appropriate for this product.
+Do not remove a useful component simply because it appears in the list above.
+Do not replace a coherent existing design with an unrelated aesthetic.
+Do not invent features, product claims, user statistics, or integrations.
+Do not optimize for screenshot aesthetics at the expense of usability.
+Do not change the technology stack merely to make implementation easier.
+Do not stop at suggestions, wireframes, or a written audit when the repository and tools allow actual implementation.
+Do not claim that tests passed unless you ran them.
+Do not claim that a page was visually verified unless you inspected the rendered result.
+If a decision depends on missing product context, inspect the project and make the most reasonable evidence-based choice. Ask only when the missing information materially prevents a good decision.
+FINAL DELIVERABLE
+After implementing the redesign, provide:
+A concise summary of the visual direction chosen and why it fits the product.
+The most important design problems identified.
+The pages and components actually redesigned.
+The key files changed and the purpose of each change.
+The functionality preserved and any functional fixes made.
+The responsive and accessibility improvements implemented.
+The build, lint, type-check, and test results, distinguishing passed, failed, and not run.
+Any remaining issues or decisions that need my input.
+The final result should feel like a thoughtfully designed, real software product: distinctive, usable, restrained where appropriate, visually coherent, and technically sound.
+Start by inspecting the repository and understanding the product. Then proceed with the redesign and verify the implementation.

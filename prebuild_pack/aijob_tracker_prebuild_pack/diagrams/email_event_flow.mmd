@@ -1,0 +1,16 @@
+flowchart TD
+  A[User connects mailbox with OAuth consent] --> B[Sync selected label/folder and date window]
+  B --> C[Incremental provider changes]
+  C --> D[Fetch metadata; fetch body only when relevant]
+  D --> E[Normalize and deduplicate message]
+  E --> F[Classify category + extract evidence]
+  F --> G[Match candidate application]
+  G --> H{Strong match and confidence?}
+  H -- No --> I[Review queue or unmatched]
+  H -- Yes, auto-update off --> J[Pending user review]
+  H -- Yes, auto-update enabled --> K[Transactional state update]
+  J --> L{User accepts?}
+  L -- No --> M[Ignore; application unchanged]
+  L -- Yes --> K
+  K --> N[Write email event + audit record]
+  N --> O[Notify user with evidence and undo]

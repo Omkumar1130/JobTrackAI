@@ -1,0 +1,255 @@
+====================================================================================================
+AIJOB TRACKER — COMPREHENSIVE PREBUILD PACK MASTER SUMMARY
+Generated from: C:\Users\Om\Downloads\aijob_tracker_prebuild_pack.zip (All 23 Files Analyzed)
+Destination: d:\code\JobTrackAI\AIJOB_TRACKER_PREBUILD_SUMMARY.txt
+====================================================================================================
+
+TABLE OF CONTENTS:
+1. Executive Product Principles & Non-Goals
+2. Software Requirements Specification (SRS) & Invariants
+3. System Architecture & Modular Monolith Topology
+4. Full Data Model & 17-Table MySQL Schema Breakdown
+5. REST API Contract & Endpoint Map
+6. Job Ingestion, Source Adapters & Deduplication Strategy
+7. Email Intelligence & Recruitment Event Classification
+8. AI Resume Analysis, Scoring Rubric & JSON Schema Validation
+9. Security, OAuth Least Privilege & Threat Model
+10. Testing Strategy, Quality Gates & Acceptance Criteria
+11. Phased Engineering Implementation Roadmap
+12. Critical Architecture Decisions & Open Questions
+13. Complete File Index of the 23 Pack Components
+
+====================================================================================================
+1. EXECUTIVE PRODUCT PRINCIPLES & NON-GOALS (01_PRODUCT_REQUIREMENTS.md)
+====================================================================================================
+
+CORE PRINCIPLE: The Three-Record Separation
+The system strictly enforces separation between three distinct lifecycle entities:
+1. Job Posting (Discovered): An opportunity ingested from an external board, feed, or manual entry. Discovery alone NEVER creates an application.
+2. Saved Job (Bookmarked): A posting the user starred/bookmarked to evaluate later.
+3. Application (Active Intent): Created ONLY when the user explicitly clicks "Mark as Applied" (or manually records one). The application owns its per-employer interview pipeline and historical audit trail.
+
+PRIMARY PRODUCT GOALS:
+- Consolidate fragmented bookmarks, spreadsheets, and emails into one unified command center.
+- Provide per-employer customizable interview pipelines rather than a rigid generic funnel.
+- Deliver evidence-grounded AI resume-to-JD match scoring without hallucinated claims.
+- Enable opt-in, privacy-first recruitment email classification with human-in-the-loop review.
+- Offer proactive reminders for assessment deadlines and interview rounds.
+
+EXPLICIT NON-GOALS (MVP Boundary):
+- NO automatic submission of applications on behalf of users (no bot applying).
+- NO scraping of logged-in job boards, bypassing CAPTCHAs, or violating third-party Terms of Service.
+- NO guarantee of ATS selection, interview invites, or hiring outcomes.
+- NO indiscriminate reading of private personal mailboxes.
+- NO training of foundation AI models on private user resumes or emails.
+- NO employer-side / recruiter-side candidate management tools.
+
+====================================================================================================
+2. SOFTWARE REQUIREMENTS SPECIFICATION & INVARIANTS (02_SOFTWARE_REQUIREMENTS_SPEC.md)
+====================================================================================================
+
+CRITICAL SYSTEM INVARIANTS:
+- Invariant 1 (Tenant Isolation): Every database query must filter by authenticated user ID derived from verified JWT tokens. Client-supplied user_id is never trusted.
+- Invariant 2 (Explicit Application Intent): Importing or saving a posting never creates an application row. Only an explicit user "Mark as Applied" action creates one.
+- Invariant 3 (Idempotency): "Mark as Applied" is idempotent. Rapid double-clicks or network retries must never create duplicate application records.
+- Invariant 4 (Single Active Stage): Exactly ONE stage per application can be active (`is_current = true`) at any given moment. Enforced via database transactions.
+- Invariant 5 (Audit Immutability): Every stage progression, status change, and email-triggered update must write an audit record with actor, timestamp, old state, new state, and provenance.
+- Invariant 6 (Evidence-First AI): AI suggestions (rounds, keyword gaps, email categories) must always display explicit provenance tags: [Company Source], [Template], [AI Suggestion], [Email Detected], [Manual].
+
+====================================================================================================
+3. SYSTEM ARCHITECTURE & TOPOLOGY (03_SYSTEM_ARCHITECTURE.md + diagrams)
+====================================================================================================
+
+ARCHITECTURAL STYLE: Modular Monolith
+A single Node.js Express API application, single MySQL 8 database, and a background worker process. This provides high development velocity and simple deployment without microservice operational overhead.
+
+COMPONENT MAP:
+1. Frontend (React 19 + Vite + TypeScript):
+   - Auth via Clerk session JWTs.
+   - High-density Stitch-inspired dashboard, Kanban board, Resume Studio, Live Job Explorer, and Email Review inbox.
+   - Client is an interface; server remains authoritative for business rules.
+2. API Layer (Node.js + Express):
+   - Modular domain structure: users, job-sources, jobs, saved-jobs, applications, pipeline-templates, resumes, ai-analysis, email-integrations, reminders, audit.
+   - Strict Zod payload schema validation, rate-limiting, and request ID tracking.
+3. Asynchronous Worker Process:
+   - Polls `background_jobs` table for long-running tasks: resume text parsing, LLM calls, email synchronization, and ATS feed ingestion.
+4. Storage:
+   - MySQL 8.0: Normalized relational data and JSON columns for flexible metadata.
+   - Private Object Storage: Resumes stored with random opaque keys; no public URLs.
+
+====================================================================================================
+4. FULL DATA MODEL & 17-TABLE MYSQL SCHEMA (04_DATA_MODEL.md & 05_mysql_schema.sql)
+====================================================================================================
+
+1. `users`: Local user profile keyed by Clerk subject ID (`clerk_subject`), email, name, timezone.
+2. `background_jobs`: Durable queue table (`job_type`, `payload_json`, `status`, `retry_count`, `locked_at`, `error_text`).
+3. `job_sources`: Source connectors per user (`source_type`: 'greenhouse', 'lever', 'ashby', 'csv', 'manual', `board_token`, `sync_status`).
+4. `job_postings`: Canonical job listing (`source_id`, `company_name`, `title`, `location`, `work_mode`, `apply_url`, `description_text`, `external_id`, `extraction_status`).
+5. `job_round_suggestions`: Explicit rounds vs AI-suggested rounds extracted from postings with evidence text.
+6. `saved_jobs`: User bookmarks linking `user_id` and `job_posting_id` with personal notes and tags.
+7. `pipeline_templates`: Reusable interview templates (e.g., "Standard Tech 4-Round", "Rapid Startup", "FAANG 5-Round").
+8. `pipeline_template_stages`: Ordered stage definitions inside templates (`stage_name`, `stage_order`, `round_type`).
+9. `applications`: Core application record created explicitly on "Mark as Applied" (`status`: 'applied', 'interviewing', 'offered', 'closed', `applied_at`, `salary_currency`, `salary_offered`).
+10. `application_stages`: Job-specific live stages (`application_id`, `stage_name`, `stage_order`, `stage_status`, `is_current`, `scheduled_at`, `notes`).
+11. `resumes`: User uploaded resume metadata (`storage_key`, `original_filename`, `extracted_text`, `page_count`).
+12. `resume_analyses`: Structured AI match score (`overall_score`, `score_explanation`, `matched_skills_json`, `missing_skills_json`, `suggested_bullets_json`).
+13. `email_connections`: Gmail / Outlook OAuth credentials (`provider`, `status`, `access_token_encrypted`, `refresh_token_encrypted`, `delta_cursor`).
+14. `email_events`: Classified recruitment emails (`event_type`: 'assessment', 'interview_invite', 'rejection', 'offer', `confidence_score`, `review_status`: 'pending', 'accepted', 'dismissed').
+15. `reminders`: Follow-up reminders, assessment deadlines, and interview schedule timers.
+16. `notifications`: In-app notification center alerts with delivery status.
+17. `audit_logs`: Append-only audit trail capturing every state transition (`entity_type`, `entity_id`, `actor_type`, `from_state`, `to_state`, `reason`).
+
+====================================================================================================
+5. REST API CONTRACT (06_API_CONTRACT.md & 15_API_OPENAPI.yaml)
+====================================================================================================
+
+Prefix: `/api/v1` · Strict JSON payloads · Bearer Token Authentication · UTC ISO 8601 Timestamps.
+
+CORE ENDPOINTS:
+- Jobs & Sources:
+  - `GET /jobs` — Search and filter ingested job postings.
+  - `POST /jobs` — Manually create a job posting.
+  - `GET /jobs/:jobId/round-suggestions` — Retrieve extracted interview rounds and AI suggestions.
+  - `POST /jobs/:jobId/save` & `DELETE /jobs/:jobId/save` — Bookmark or unbookmark a job.
+  - `POST /jobs/:jobId/mark-applied` — Idempotently instantiate application and generate stages.
+  - `GET /sources` & `POST /sources` — Manage public board connectors (Greenhouse/Lever/Ashby).
+- Applications & Pipeline:
+  - `GET /applications` — Kanban board retrieval (filtered by status, stage, company).
+  - `GET /applications/:appId` — Detailed view with live stages, email events, and audit logs.
+  - `PATCH /applications/:appId/stages/:stageId` — Advance stage, update notes, or reschedule.
+  - `POST /applications/:appId/stages` — Add custom per-job interview stage.
+- Resume Lab:
+  - `POST /resumes/upload` — Multipart PDF/DOCX upload with server-side text extraction.
+  - `POST /resumes/analyze` — Run schema-validated ATS match against a job description.
+- Email Intelligence:
+  - `POST /email-connections/oauth/url` — Generate Google/Microsoft OAuth authorization URL.
+  - `GET /email-events` — Review queue of classified recruitment emails.
+  - `POST /email-events/:eventId/accept` — Accept suggested status update and update application.
+  - `POST /email-events/:eventId/dismiss` — Ignore email classification.
+
+====================================================================================================
+6. JOB INGESTION & PIPELINE DEDUPLICATION (07_JOB_INGESTION_AND_PIPELINE.md)
+====================================================================================================
+
+SUPPORTED PUBLIC INGESTION ADAPTERS:
+1. Greenhouse Job Board API: `https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs` (Public GET, keyless).
+2. Lever Postings API: `https://api.lever.co/v0/postings/{company_token}` (Public GET, keyless).
+3. Ashby Public Postings API: `https://api.ashbyhq.com/posting-api/job-board/{board_name}` (Public GET, keyless).
+4. Live Aggregators (Arbeitnow & Remotive): Open JSON REST feeds providing 300+ live verified tech postings.
+5. Manual Entry & CSV Import: User-provided structured uploads.
+
+DEDUPLICATION LOGIC:
+- Primary Key: `(source_id, external_id)` prevents identical job insertion on repeated syncs.
+- Secondary Heuristic: Normalized canonical URL + cleaned `(Company, Title, Location)` matching.
+- Closed Postings: When an external job is no longer listed, update `is_active = false` and record `last_seen_at`. NEVER delete active applications or historical data.
+
+====================================================================================================
+7. EMAIL INTELLIGENCE (08_EMAIL_INTELLIGENCE.md & diagrams)
+====================================================================================================
+
+WORKFLOW:
+1. User connects mailbox via Google/Microsoft OAuth consent with strict lookback window (default: 30 days).
+2. Synchronization:
+   - Gmail: Query filter (`from:(greenhouse.io OR lever.co OR workday.com OR recruiting)`) + Pub/Sub or polling.
+   - Microsoft 365: Microsoft Graph delta query preserving `@odata.deltaLink`.
+3. Ingestion: Fetch metadata first; fetch email body ONLY for likely recruitment messages.
+4. AI Classification: Classifies into Assessment Invite, Interview Schedule, Next Round, Offer, or Rejection.
+5. Confidence & Review:
+   - High confidence (>85%) + Auto-update enabled: Automatically updates application stage and writes audit log.
+   - Medium/Low confidence (<85%): Queued in user's "Email Review Inbox" with evidence snippet and 1-click Accept/Dismiss buttons.
+   - Always provides a 1-click "Undo" action.
+
+====================================================================================================
+8. AI RESUME ANALYSIS DESIGN (09_AI_RESUME_ANALYSIS.md)
+====================================================================================================
+
+PIPELINE:
+1. Upload & Parsing: Private storage, Multer memory/temp stream, `pdf-parse` extracts raw text.
+2. Normalization: Clean whitespace, identify standard sections (Skills, Experience, Education).
+3. LLM Provider Adapter: Unified interface supporting Google Gemini, OpenRouter (DeepSeek/Claude), and local heuristic NLP fallback.
+4. Strict JSON Output Schema:
+   - `overallScore`: Integer (0-100).
+   - `scoreExplanation`: Evidence-grounded rationale.
+   - `matchedSkills`: Array of `{ skill, resumeEvidence, relevance }`.
+   - `missingOrWeakSkills`: Array of `{ skill, reason, priority }`.
+   - `experienceAlignment`: Fit assessment with specific work history evidence.
+   - `suggestedBulletEdits`: Google XYZ formula rewrites (`Accomplished [X] measured by [Y] by doing [Z]`).
+   - Bounded retries (maximum 2) if LLM returns malformed JSON.
+
+====================================================================================================
+9. SECURITY, PRIVACY & OWASP THREAT MODEL (10_SECURITY_PRIVACY.md)
+====================================================================================================
+
+THREAT MITIGATIONS:
+- Tenant Isolation: Server verifies Clerk JWT; every SQL query scopes `WHERE user_id = ?`.
+- OAuth Secret Protection: Refresh tokens encrypted with AES-256-GCM before storage. Never sent to frontend or logged.
+- File Upload Armor: Verify magic bytes/signatures, enforce 10MB limit, process in memory or non-public buckets.
+- Prompt Injection Defense: Job descriptions and email bodies are treated as untrusted user input; system prompts enforce JSON-only boundaries and ignore embedded instructions.
+- Data Deletion Rights (GDPR): 1-click disconnect for email integrations immediately revokes provider tokens and purges stored messages and credentials.
+
+====================================================================================================
+10. TEST STRATEGY & ACCEPTANCE CRITERIA (11_TEST_STRATEGY.md & 13_ACCEPTANCE_CRITERIA.md)
+====================================================================================================
+
+TEST PYRAMID:
+- Unit Tests: Normalization, deduplication hashing, stage transitions, prompt schema validation, heuristic ATS scoring.
+- Integration Tests: MySQL transaction atomicity, source adapter responses with saved fixtures, OAuth callback state checks.
+- E2E Tests: Full user journey: Discover -> Save -> External Apply -> Mark as Applied -> Reorder Stages -> Upload Resume -> Run ATS Analysis -> Review Email Event.
+- AI Evaluation Suite: Labeled test dataset of 50 sample resumes and 20 sample job descriptions checking hallucination rates and JSON schema adherence.
+
+====================================================================================================
+11. IMPLEMENTATION ROADMAP (12_IMPLEMENTATION_ROADMAP.md)
+====================================================================================================
+
+- Phase 0: Scope & Decisions Finalization (PRD, SRS, Schema approval).
+- Phase 1: Foundation (React + Express + Clerk Auth + MySQL base schema + CI).
+- Phase 2: Job Discovery Core (Manual add, Greenhouse/Lever adapters, CSV import, Mark as Applied idempotency).
+- Phase 3: Pipeline & Reminders (Custom Kanban, per-job stages, deadline engine, audit history).
+- Phase 4: Resume Lab (PDF parsing, grounded Gemini/OpenRouter ATS analysis, bullet enhancer).
+- Phase 5: Email Intelligence (Gmail/Outlook OAuth, delta sync, LLM classifier, human review queue).
+- Phase 6: Analytics, Polish & Production Hardening (Funnel conversion metrics, dark/light themes, rate limits, WCAG accessibility).
+
+====================================================================================================
+12. CRITICAL DECISIONS RESOLVED (14_DECISIONS_AND_OPEN_QUESTIONS.md)
+====================================================================================================
+
+1. Application Creation: Strictly manual user intent (Mark as Applied). Never automatic.
+2. Inferred Rounds: Labeled with clear [AI Suggestion] badge; requires user confirmation before becoming active.
+3. Multiple Applications to Same Employer: Supported through separate primary keys with warning on duplicate active postings.
+4. Default Pipeline Stages: Saved, Applied, Interviewing, Offer, Closed.
+5. Email Classification: Probabilistic decision support with audit trail and human review queue; never silent state updates.
+
+====================================================================================================
+13. COMPLETE PACK FILE INDEX (23 COMPONENTS)
+====================================================================================================
+
+Root Documents:
+1. .env.example — Environment variable schema.
+2. 01_PRODUCT_REQUIREMENTS.md — Product requirements, scope, personas.
+3. 02_SOFTWARE_REQUIREMENTS_SPEC.md — Functional specifications and invariants.
+4. 03_SYSTEM_ARCHITECTURE.md — System architecture, modular monolith design.
+5. 04_DATA_MODEL.md — Entity relationships and state lifecycle.
+6. 05_mysql_schema.sql — 17-table MySQL schema with indexes and foreign keys.
+7. 06_API_CONTRACT.md — REST endpoints and payload specifications.
+8. 07_JOB_INGESTION_AND_PIPELINE.md — Source adapters and deduplication algorithms.
+9. 08_EMAIL_INTELLIGENCE.md — Gmail and Outlook sync and AI classification.
+10. 09_AI_RESUME_ANALYSIS.md — PDF parsing, ATS scoring, and JSON schemas.
+11. 10_SECURITY_PRIVACY.md — Threat modeling, OAuth security, and tenant isolation.
+12. 11_TEST_STRATEGY.md — Testing pyramid and quality gates.
+13. 12_IMPLEMENTATION_ROADMAP.md — 6-phase engineering delivery plan.
+14. 13_ACCEPTANCE_CRITERIA.md — Acceptance criteria and user stories.
+15. 14_DECISIONS_AND_OPEN_QUESTIONS.md — Resolved architectural design decisions.
+16. 15_API_OPENAPI.yaml — Complete OpenAPI 3.1 specification.
+17. FILE_INDEX.txt — Pack contents index.
+18. README.md — Quickstart and product principles.
+19. SOURCES_AND_INTEGRATION_NOTES.md — Provider API documentation and scope rules.
+
+Mermaid Diagrams (diagrams/):
+20. diagrams/system_architecture.mmd — Overall component architecture diagram.
+21. diagrams/job_to_application_flow.mmd — Discovery-to-application state flow diagram.
+22. diagrams/email_event_flow.mmd — Mailbox sync and classification flow diagram.
+23. diagrams/entity_relationships.mmd — Full entity relationship diagram (ERD).
+
+====================================================================================================
+END OF SUMMARY — FULL REFERENCE AVAILABLE IN PREBUILD_PACK FOLDER
+====================================================================================================
